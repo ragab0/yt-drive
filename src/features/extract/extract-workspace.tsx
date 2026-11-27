@@ -2,7 +2,13 @@
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, ClipboardPaste } from "lucide-react";
+import {
+  ArrowRight,
+  ClipboardPaste,
+  ListVideo,
+  Smartphone,
+  Video,
+} from "lucide-react";
 import { BrokenFrame } from "@/components/illustrations";
 import { Button } from "@/components/ui/button";
 import { Loader } from "@/components/ui/loader";
@@ -14,14 +20,22 @@ import { normalizeYouTubeUrl } from "@/lib/youtube-url";
 import { ExtractResultView } from "./extract-result";
 import { useExtractJob, type ExtractPhase } from "./use-extract-job";
 
-const HINTS = ["https://www.youtube.com/watch?v=…", "Paste a whole playlist link", "https://youtu.be/…", "A Short or a live stream works too"];
+const HINTS = [
+  "https://www.youtube.com/watch?v=…",
+  "Paste a whole playlist link",
+  "https://youtu.be/…",
+  "A Short or a live stream works too",
+];
+const KINDS = [
+  { icon: Video, label: "Videos" },
+  { icon: ListVideo, label: "Playlists" },
+  { icon: Smartphone, label: "Shorts" },
+];
 const STATUS_TEXT: Partial<Record<ExtractPhase, string>> = {
   starting: "Sending your link",
   queued: "Waiting in line",
   active: "Reading the details from YouTube",
 };
-
-const swap = { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0.2 } };
 
 function RotatingHint({ hidden }: { hidden: boolean }) {
   const [i, setI] = useState(0);
@@ -31,9 +45,19 @@ function RotatingHint({ hidden }: { hidden: boolean }) {
   }, []);
   if (hidden) return null;
   return (
-    <span aria-hidden className="pointer-events-none absolute inset-y-0 left-0 flex items-center overflow-hidden text-muted">
-      <AnimatePresence mode="wait">
-        <motion.span key={i} initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -12, opacity: 0 }} transition={{ duration: 0.25 }} className="truncate">
+    <span
+      aria-hidden
+      className="pointer-events-none absolute inset-y-0 left-0 flex items-center overflow-hidden text-muted"
+    >
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.span
+          key={i}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.25 }}
+          className="truncate"
+        >
           {HINTS[i]}
         </motion.span>
       </AnimatePresence>
@@ -47,11 +71,23 @@ export function ExtractWorkspace() {
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [shake, setShake] = useState(0);
   const [deselected, setDeselected] = useState<Set<string>>(new Set());
-  const busy = job.phase === "starting" || job.phase === "queued" || job.phase === "active";
+  const busy =
+    job.phase === "starting" ||
+    job.phase === "queued" ||
+    job.phase === "active";
 
-  const all = useMemo(() => (job.result && job.url ? listVideos(job.result, job.url) : []), [job.result, job.url]);
-  const selected = useMemo(() => new Set(all.filter((v) => !deselected.has(v.id)).map((v) => v.id)), [all, deselected]);
-  const chosen = useMemo(() => all.filter((v) => selected.has(v.id)), [all, selected]);
+  const all = useMemo(
+    () => (job.result && job.url ? listVideos(job.result, job.url) : []),
+    [job.result, job.url],
+  );
+  const selected = useMemo(
+    () => new Set(all.filter((v) => !deselected.has(v.id)).map((v) => v.id)),
+    [all, deselected],
+  );
+  const chosen = useMemo(
+    () => all.filter((v) => selected.has(v.id)),
+    [all, selected],
+  );
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -71,7 +107,9 @@ export function ExtractWorkspace() {
       setValue((await navigator.clipboard.readText()).trim());
       setFieldError(null);
     } catch {
-      setFieldError("Your browser blocked clipboard access. Paste with Ctrl+V instead.");
+      setFieldError(
+        "Your browser blocked clipboard access. Paste with Ctrl+V instead.",
+      );
     }
   }
 
@@ -81,16 +119,26 @@ export function ExtractWorkspace() {
       if (!next.delete(id)) next.add(id);
       return next;
     });
-  const toggleAll = () => setDeselected(selected.size === all.length ? new Set(all.map((v) => v.id)) : new Set());
+  const toggleAll = () =>
+    setDeselected(
+      selected.size === all.length ? new Set(all.map((v) => v.id)) : new Set(),
+    );
 
   return (
     <div>
       <form onSubmit={onSubmit} noValidate>
-        <motion.div key={shake} animate={{ x: [0, -6, 6, -3, 3, 0] }} transition={{ duration: 0.3 }}>
+        <motion.div
+          key={shake}
+          initial={false}
+          animate={shake > 0 ? { x: [0, -6, 6, -3, 3, 0] } : {}}
+          transition={{ duration: 0.3 }}
+        >
           <div
             className={cn(
               "flex items-center gap-1 rounded-2xl border bg-surface p-1.5 pl-5 transition-colors duration-150",
-              fieldError ? "border-danger" : "border-line hover:border-muted/60 focus-within:border-fg/60!",
+              fieldError
+                ? "border-danger"
+                : "border-line hover:border-muted/20 focus-within:border-fg/30!",
             )}
           >
             <div className="relative min-w-0 flex-1">
@@ -98,7 +146,6 @@ export function ExtractWorkspace() {
                 id="url"
                 type="url"
                 inputMode="url"
-                autoComplete="off"
                 spellCheck={false}
                 aria-label="YouTube link"
                 value={value}
@@ -113,36 +160,87 @@ export function ExtractWorkspace() {
               />
               <RotatingHint hidden={value.length > 0} />
             </div>
-            <Button type="button" variant="ghost" size="sm" onClick={paste} disabled={busy} aria-label="Paste from clipboard" title="Paste from clipboard" className="size-10 px-0">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={paste}
+              disabled={busy}
+              aria-label="Paste from clipboard"
+              title="Paste from clipboard"
+              className="size-10 px-0"
+            >
               <ClipboardPaste className="size-4" />
             </Button>
-            <Button type="submit" disabled={busy || !value.trim()} className="h-12">
+            <Button
+              type="submit"
+              disabled={busy || !value.trim()}
+              className="h-12"
+            >
               Look up <ArrowRight className="size-4" aria-hidden />
             </Button>
           </div>
         </motion.div>
-        {/* One reserved line: hint or error, so nothing below ever jumps. */}
-        <p id="url-note" role={fieldError ? "alert" : undefined} className={cn("mt-2 min-h-5 pl-1 text-sm", fieldError ? "text-danger" : "text-muted")}>
-          {fieldError ?? "Videos, playlists, Shorts and live streams"}
-        </p>
       </form>
+      <motion.ul
+        className="mt-4 flex flex-wrap gap-2"
+        aria-label="Supported links"
+        initial="hidden"
+        animate="visible"
+        variants={{
+          visible: { transition: { staggerChildren: 0.05 } },
+        }}
+      >
+        {KINDS.map(({ icon: Icon, label }, i) => (
+          <li key={label}>
+            <button
+              type="button"
+              className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-transparent p-1.5 text-sm font-medium text-muted transition-colors hover:bg-line/40 motion-reduce:animate-none"
+            >
+              <Icon className="size-4" aria-hidden />
+              <span className="leading-5">{label}</span>
+            </button>
+          </li>
+        ))}
+      </motion.ul>
 
       <div aria-live="polite" className="mt-8 empty:hidden">
         <AnimatePresence mode="wait" initial={false}>
           {busy && (
-            <motion.div key="progress" {...swap} className="py-4">
+            <motion.div
+              key="progress"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="py-4"
+            >
               <Loader label={STATUS_TEXT[job.phase] ?? "Working"} />
             </motion.div>
           )}
 
           {job.phase === "error" && job.error && (
-            <motion.div key="error" {...swap} role="alert" className="flex flex-col items-center gap-2 py-4 text-center">
+            <motion.div
+              key="error"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              role="alert"
+              className="flex flex-col items-center gap-2 py-4 text-center"
+            >
               <BrokenFrame className="w-40 text-fg" />
               <p className="font-serif text-xl">Couldn&apos;t look that up</p>
-              <p className="max-w-md text-sm text-muted">{job.error.userMessage}</p>
+              <p className="max-w-md text-sm text-muted">
+                {job.error.userMessage}
+              </p>
               <details className="max-w-md text-xs text-muted">
-                <summary className="cursor-pointer hover:text-fg">Technical details</summary>
-                <p className="mt-1 break-words text-left font-mono">{job.error.detail}</p>
+                <summary className="cursor-pointer hover:text-fg">
+                  Technical details
+                </summary>
+                <p className="mt-1 break-words text-left font-mono">
+                  {job.error.detail}
+                </p>
               </details>
               <div className="mt-2 flex flex-wrap justify-center gap-2">
                 {job.error.isUnauthorized && <ConnectDriveButton />}
@@ -154,16 +252,31 @@ export function ExtractWorkspace() {
           )}
 
           {job.phase === "done" && job.result && job.url && (
-            <motion.div key="result" {...swap} className="space-y-8">
-              <ExtractResultView result={job.result} videos={all} selected={selected} onToggle={toggle} onToggleAll={toggleAll} />
+            <motion.div
+              key="result"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="space-y-8"
+            >
+              <ExtractResultView
+                result={job.result}
+                videos={all}
+                selected={selected}
+                onToggle={toggle}
+                onToggleAll={toggleAll}
+              />
               <SavePanel
                 key={job.url}
                 videos={chosen.map(toDownloadVideo)}
                 label={job.result.title ?? chosen[0]?.title ?? job.url}
-                thumbs={chosen.map((v) => v.thumbnail).filter((t): t is string => Boolean(t))}
+                thumbs={chosen
+                  .map((v) => v.thumbnail)
+                  .filter((t): t is string => Boolean(t))}
               />
               <Button
-                variant="ghost"
+                variant="secondary"
                 size="sm"
                 onClick={() => {
                   job.reset();

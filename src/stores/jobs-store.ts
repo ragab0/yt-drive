@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import type { DownloadResult, DownloadVideo, JobState } from "@/lib/api/schemas";
+import type { DownloadResult, DownloadVideo, JobState, JobProgress } from "@/lib/api/schemas";
 
 export type TrackedJob = {
   key: string; // local id (server job ids can repeat after a backend reset)
@@ -11,7 +11,7 @@ export type TrackedJob = {
   path: string;
   createdAt: number;
   state: JobState;
-  progress: number;
+  progress: JobProgress;
   failedReason?: string;
   result?: DownloadResult;
 };

@@ -11,8 +11,14 @@ const GIVE_UP_MS = 3 * 60_000;
 
 export type ExtractPhase = "idle" | "starting" | "queued" | "active" | "done" | "error";
 
-const retryTransient = (max: number) => (count: number, e: Error) =>
-  e instanceof ApiError && e.retryable && count < max;
+const retryTransient = (max: number) => (count: number, e: Error) => {
+  if (e instanceof ApiError) {
+    // Retry 404s for a few times, as background jobs might take a moment to be visible in the status API.
+    if (e.status === 404 && count < 5) return true;
+    return e.retryable && count < max;
+  }
+  return false;
+};
 
 /** Starts an extraction job, then polls its status until it finishes or fails. */
 export function useExtractJob() {

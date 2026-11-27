@@ -26,7 +26,13 @@ export function useStartDownload() {
         path: v.path,
         createdAt: Date.now(),
         state: "queued",
-        progress: 0,
+        progress: {
+          percent: 0,
+          currentVideo: undefined,
+          currentVideoId: undefined,
+          videoPercent: undefined,
+          processed: [],
+        },
       });
     },
     retry: (count, e) => e instanceof ApiError && e.retryable && count < 2,

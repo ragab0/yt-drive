@@ -9,7 +9,11 @@ export function ActivityList() {
   const hydrated = useJobsStore((s) => s.hydrated);
   const clearFinished = useJobsStore((s) => s.clearFinished);
 
-  const activity = jobs.filter((j) => j.state !== "completed" || (j.result?.results ?? []).some((r) => r.status !== "success"));
+  const activity = jobs.filter(
+    (j) =>
+      j.state !== "completed" ||
+      (j.result?.results ?? []).some((r) => r.status !== "success" && r.status !== "skipped"),
+  );
   if (!hydrated || activity.length === 0) return null;
 
   return (

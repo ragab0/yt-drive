@@ -18,7 +18,9 @@ export function Logo() {
   return (
     <span className="flex items-center gap-2.5">
       <LogoMark className="size-8" />
-      <span className="font-serif text-xl font-semibold tracking-tight">LabTrans</span>
+      <span className="font-serif text-2xl font-bold tracking-tight">
+        LabTrans
+      </span>
     </span>
   );
 }

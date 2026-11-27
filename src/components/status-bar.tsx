@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { WifiOff } from "lucide-react";
 import { useServerHealth } from "@/features/health/use-server-health";
-import { Dots } from "./ui/loader";
+import { Spinner } from "./ui/loader";
 
 function subscribe(cb: () => void) {
   window.addEventListener("online", cb);
@@ -17,13 +17,23 @@ function subscribe(cb: () => void) {
 
 /** Floats above the page, so a banner appearing never shifts anything. */
 export function StatusBar() {
-  const online = useSyncExternalStore(subscribe, () => navigator.onLine, () => true);
+  const online = useSyncExternalStore(
+    subscribe,
+    () => navigator.onLine,
+    () => true,
+  );
   const { isError } = useServerHealth();
 
   const message = !online
-    ? { icon: <WifiOff className="size-4" aria-hidden />, text: "You're offline. Jobs keep running on the server, and LabTrans catches up when you reconnect." }
+    ? {
+        icon: <WifiOff className="size-4" aria-hidden />,
+        text: "You're offline. Jobs keep running on the server, and LabTrans catches up when you reconnect.",
+      }
     : isError
-      ? { icon: <Dots />, text: "The server is waking up. This can take up to a minute." }
+      ? {
+          icon: <Spinner />,
+          text: "The server is waking up. This can take up to a minute.",
+        }
       : null;
 
   return (

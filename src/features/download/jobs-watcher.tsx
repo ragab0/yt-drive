@@ -6,7 +6,11 @@ import { toast } from "sonner";
 import { ApiError, toApiError } from "@/lib/api/errors";
 import { isTerminal, normalizeJobState } from "@/lib/api/schemas";
 import { getDownloadStatus } from "@/lib/api/youtube";
-import { isActiveJob, useJobsStore, type TrackedJob } from "@/stores/jobs-store";
+import {
+  isActiveJob,
+  useJobsStore,
+  type TrackedJob,
+} from "@/stores/jobs-store";
 
 function JobPoller({ job }: { job: TrackedJob }) {
   const updateJob = useJobsStore((s) => s.updateJob);
@@ -15,7 +19,13 @@ function JobPoller({ job }: { job: TrackedJob }) {
   const query = useQuery({
     queryKey: ["download", job.key],
     queryFn: ({ signal }) => getDownloadStatus(job.id, job.statusUrl, signal),
-    retry: (count, e) => e instanceof ApiError && e.retryable && count < 5,
+    retry: (count, e) => {
+      if (e instanceof ApiError) {
+        if (e.status === 404 && count < 5) return true;
+        return e.retryable && count < 5;
+      }
+      return false;
+    },
     refetchInterval: (q) => {
       if (q.state.status === "error") return false;
       const d = q.state.data;
@@ -32,7 +42,7 @@ function JobPoller({ job }: { job: TrackedJob }) {
       // The job object echoes its input payload; use it to repair anything we lost locally.
       path: typeof input.path === "string" ? input.path : job.path,
       state,
-      progress: Math.max(0, Math.min(100, d.progress ?? 0)),
+      progress: d.progress,
       failedReason: d.failedReason ?? undefined,
       result: d.result ?? undefined,
     });
@@ -49,7 +59,8 @@ function JobPoller({ job }: { job: TrackedJob }) {
     const e = toApiError(query.error);
     updateJob(job.key, {
       state: "failed",
-      failedReason: e.status === 404 ? "The server no longer has this job." : e.userMessage,
+      failedReason:
+        e.status === 404 ? "The server no longer has this job." : e.userMessage,
     });
     toast.error(`Lost track of ${job.label}`);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -63,5 +74,7 @@ export function JobsWatcher() {
   const jobs = useJobsStore((s) => s.jobs);
   const hydrated = useJobsStore((s) => s.hydrated);
   if (!hydrated) return null;
-  return jobs.filter(isActiveJob).map((job) => <JobPoller key={job.key} job={job} />);
+  return jobs
+    .filter(isActiveJob)
+    .map((job) => <JobPoller key={job.key} job={job} />);
 }

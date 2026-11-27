@@ -18,7 +18,7 @@
     --bg: #262624;
     --surface: #2e2e2b;
     --fg: #f4f3ef;
-    --muted: #a5a39b;
+    --muted: #c2c0b6;
     --line: #3d3d39;
     --accent: #ffffff;
     --accent-fg: #262624;
@@ -32,7 +32,7 @@
   --bg: #262624;
   --surface: #2e2e2b;
   --fg: #f4f3ef;
-  --muted: #a5a39b;
+  --muted: #c2c0b6;
   --line: #3d3d39;
   --accent: #ffffff;
   --accent-fg: #262624;
@@ -51,8 +51,12 @@
   --color-accent-fg: var(--accent-fg);
   --color-danger: var(--danger);
   --color-ok: var(--ok);
-  --font-serif: "Fraunces Variable", "Iowan Old Style", Georgia, serif;
-  --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif:
+    "Bricolage Grotesque Variable", "Bricolage Grotesque Fallback",
+    "Iowan Old Style", Georgia, serif;
+  --font-sans:
+    "Bricolage Grotesque Variable", "Bricolage Grotesque Fallback",
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 html {
@@ -68,7 +72,9 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-h1, h2, h3 {
+h1,
+h2,
+h3 {
   font-family: var(--font-serif);
   letter-spacing: -0.02em;
 }
@@ -97,7 +103,9 @@ h1, h2, h3 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
@@ -106,7 +114,12 @@ h1, h2, h3 {
 
 /* Loaders: shimmering text and skeleton blocks. */
 .shimmer {
-  background: linear-gradient(90deg, var(--muted) 35%, var(--fg) 50%, var(--muted) 65%);
+  background: linear-gradient(
+    90deg,
+    var(--muted) 35%,
+    var(--fg) 50%,
+    var(--muted) 65%
+  );
   background-size: 200% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -114,11 +127,20 @@ h1, h2, h3 {
   animation: sweep 1.8s linear infinite;
 }
 .skeleton {
-  background: linear-gradient(90deg, var(--line) 30%, color-mix(in srgb, var(--line) 50%, var(--bg)) 50%, var(--line) 70%);
+  background: linear-gradient(
+    90deg,
+    var(--line) 30%,
+    color-mix(in srgb, var(--line) 50%, var(--bg)) 50%,
+    var(--line) 70%
+  );
   background-size: 200% 100%;
   animation: sweep 1.6s linear infinite;
 }
 @keyframes sweep {
-  from { background-position: 100% 0; }
-  to { background-position: -100% 0; }
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
 }
