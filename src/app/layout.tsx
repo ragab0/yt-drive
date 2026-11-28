@@ -4,6 +4,7 @@ import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource-variable/noto-naskh-arabic";
 import Footer from "@/components/footer";
 import Header from "@/components/header/header";
+import QueryProvider from "@/providers/queryProvider";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -38,17 +39,19 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         />
       </head>
       <body className="flex min-h-dvh flex-col">
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-accent-fg"
-        >
-          Skip to content
-        </a>
-        <Header />
-        <div id="main" className="flex-1">
-          {children}
-        </div>
-        <Footer />
+        <QueryProvider>
+          <a
+            href="#main"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-accent-fg"
+          >
+            Skip to content
+          </a>
+          <Header />
+          <div id="main" className="flex-1">
+            {children}
+          </div>
+          <Footer />
+        </QueryProvider>
       </body>
     </html>
   );
