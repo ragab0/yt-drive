@@ -2,7 +2,7 @@ import Link from "next/link";
 import Navbar from "./navbar";
 import MobileMenu from "./mobile-menu";
 import ThemeToggle from "./theme-toggle";
-import SessionMenu from "@/features/auth/session-menu";
+import SessionMenu from "@/features/auth/sessionMenu";
 import { Logo } from "../logo";
 
 export default function Header() {
