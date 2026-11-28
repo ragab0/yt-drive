@@ -1,9 +1,9 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { WifiOff } from "lucide-react";
-import { useServerHealth } from "@/hooks/useServerHealth";
+import { AlertCircle, WifiOff } from "lucide-react";
+import { RETRY_INTERVAL_MS, useServerHealth } from "@/hooks/useServerHealth";
 import { Spinner } from "./ui/loader";
 
 function subscribe(cb: () => void) {
@@ -22,26 +22,54 @@ export default function StatusBar() {
     () => navigator.onLine,
     () => true,
   );
-  const { isError } = useServerHealth();
+  const { isError, data, dataUpdatedAt } = useServerHealth();
+  const degraded = online && data === "degraded";
+
+  // Ticks once a second, but only while the countdown is on screen. Restarting
+  // on dataUpdatedAt keeps it in step with each poll.
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!degraded) return;
+    setNow(Date.now());
+    const id = setInterval(() => setNow(Date.now()), 1_000);
+    return () => clearInterval(id);
+  }, [degraded, dataUpdatedAt]);
+
+  const secondsLeft = Math.max(
+    0,
+    Math.ceil((dataUpdatedAt + RETRY_INTERVAL_MS - now) / 1_000),
+  );
 
   const message = !online
     ? {
+        kind: "offline",
         icon: <WifiOff className="size-4" aria-hidden />,
         text: "You're offline. Jobs keep running on the server, and LabTrans catches up when you reconnect.",
       }
-    : isError
+    : degraded
       ? {
-          icon: <Spinner />,
-          text: "The server is waking up. This can take up to a minute.",
+          kind: "degraded",
+          icon: <AlertCircle className="size-4 text-danger" aria-hidden />,
+          text: `The server is up but over-used. Downloads may fail until it recovers. ${
+            secondsLeft > 0 ? `Retrying in ${secondsLeft}s.` : "Retrying…"
+          }`,
         }
-      : null;
+      : isError
+        ? { 
+            kind: "waking",
+            icon: <Spinner />,
+            text: "The server is waking up. This can take up to a minute.",
+          }
+        : null;
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-5 z-50 flex justify-center px-4">
       <AnimatePresence mode="wait">
         {message && (
           <motion.p
-            key={message.text}
+            // Re-keying on each poll remounts the pill, so the whole component
+            // replays its animation and every retry is visible.
+            key={message.kind === "degraded" ? dataUpdatedAt : message.kind}
             role="status"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
