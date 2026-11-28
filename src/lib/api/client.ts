@@ -2,7 +2,6 @@ import axios, { AxiosError } from "axios";
 import type { z } from "zod";
 import { ApiError, messageFromBody, toApiError } from "./errors";
 
-const BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
 type RequestOptions<T> = {
   method?: "GET" | "POST";
   body?: unknown;
@@ -12,9 +11,11 @@ type RequestOptions<T> = {
 };
 
 /** 1. Our main instance */
+
+export const BASE_API = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
 const http = axios.create({
-  baseURL: `${BASE}/api`,
-  withCredentials: Boolean(BASE),
+  baseURL: `${BASE_API}/api`,
+  withCredentials: Boolean(BASE_API),
   timeout: 20_000,
 });
 
