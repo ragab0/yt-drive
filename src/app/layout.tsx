@@ -5,6 +5,7 @@ import "@fontsource-variable/noto-naskh-arabic";
 import Footer from "@/components/footer";
 import Header from "@/components/header/header";
 import QueryProvider from "@/providers/queryProvider";
+import StatusBar from "@/components/statusBar";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             {children}
           </div>
           <Footer />
+          <StatusBar />
         </QueryProvider>
       </body>
     </html>

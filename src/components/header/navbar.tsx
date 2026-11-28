@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
-import { useActiveJobCount } from "@/hooks/use-active-job-count";
+import { useActiveJobCount } from "@/hooks/useActiveJobCount";
 import { navLinks } from "@/constants";
 
 export default function Navbar() {
@@ -22,7 +22,7 @@ export default function Navbar() {
             aria-current={active ? "page" : undefined}
             className={cn(
               "relative flex items-center gap-1.5 rounded-full px-4 py-2 transition-colors",
-              active ? "text-fg" : "text-muted hover:text-fg"
+              active ? "text-fg" : "text-muted hover:text-fg",
             )}
           >
             {label}

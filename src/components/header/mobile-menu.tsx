@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { cn } from "@/lib/utils";
-import { useActiveJobCount } from "@/hooks/use-active-job-count";
+import { useActiveJobCount } from "@/hooks/useActiveJobCount";
 import { navLinks } from "@/constants";
 
 export default function MobileMenu() {
@@ -44,7 +44,7 @@ export default function MobileMenu() {
                     aria-current={pathname === href ? "page" : undefined}
                     className={cn(
                       "flex items-center justify-between rounded-xl px-4 py-3 transition-colors hover:bg-line/60",
-                      pathname === href && "bg-line/60"
+                      pathname === href && "bg-line/60",
                     )}
                   >
                     {label}
