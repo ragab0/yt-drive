@@ -55,7 +55,7 @@ export default function StatusBar() {
           }`,
         }
       : isError
-        ? { 
+        ? {
             kind: "waking",
             icon: <Spinner />,
             text: "The server is waking up. This can take up to a minute.",
@@ -66,7 +66,7 @@ export default function StatusBar() {
     <div className="pointer-events-none fixed inset-x-0 bottom-5 z-50 flex justify-center px-4">
       <AnimatePresence mode="wait">
         {message && (
-          <motion.p
+          <motion.div
             // Re-keying on each poll remounts the pill, so the whole component
             // replays its animation and every retry is visible.
             key={message.kind === "degraded" ? dataUpdatedAt : message.kind}
@@ -79,7 +79,7 @@ export default function StatusBar() {
           >
             {message.icon}
             {message.text}
-          </motion.p>
+          </motion.div>
         )}
       </AnimatePresence>
     </div>

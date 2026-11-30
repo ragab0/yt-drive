@@ -1,5 +1,6 @@
-import { isActiveJob, useJobsStore } from "@/stores/jobs-store";
+import { useAppStore } from "@/stores/appStore";
+import { isActiveJob } from "@/features/download/download.slice";
 
 export function useActiveJobCount() {
-  return useJobsStore((s) => s.jobs.filter(isActiveJob).length);
+  return useAppStore((s) => s.jobs.filter(isActiveJob).length);
 }

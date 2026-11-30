@@ -1,8 +1,8 @@
 import Link from "next/link";
 import Navbar from "./navbar";
-import MobileMenu from "./mobile-menu";
-import ThemeToggle from "./theme-toggle";
-import SessionMenu from "@/features/auth/sessionMenu";
+import MobileMenu from "./mobileMenu";
+import ThemeToggle from "./themeToggle";
+import SessionMenu from "@/features/auth/components/sessionMenu";
 import { Logo } from "../logo";
 
 export default function Header() {

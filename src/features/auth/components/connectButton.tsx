@@ -1,5 +1,5 @@
 import { buttonStyles } from "@/components/ui/button";
-import { GOOGLE_LOGIN_URL } from "@/lib/api/auth";
+import { GOOGLE_LOGIN_URL } from "../auth.api";
 
 export default function ConnectDriveButton({
   className,

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { LogOut } from "lucide-react";
 import { Spinner } from "@/components/ui/loader";
 import { cn } from "@/lib/utils";
-import { useLogout, useSession } from "./useSession";
+import { useLogout, useSession } from "../hooks/useSession";
 import ConnectDriveButton from "./connectButton";
 
 export default function SessionMenu() {

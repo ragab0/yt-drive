@@ -3,9 +3,7 @@
 import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-export const THEME_KEY = "labtrans-theme";
-type Theme = "light" | "dark";
+import { Theme, THEME_KEY } from "@/constants";
 
 export default function ThemeToggle() {
   const [theme, setTheme] = useState<Theme | null>(null);
@@ -14,7 +12,7 @@ export default function ThemeToggle() {
     const set = document.documentElement.dataset.theme as Theme | undefined;
     setTheme(
       set ??
-        (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+        (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
     );
   }, []);
 
@@ -37,13 +35,13 @@ export default function ThemeToggle() {
       }
       className={cn(
         "grid size-10 place-items-center rounded-full text-muted transition-colors duration-150 hover:bg-line/60 hover:text-fg",
-        theme === null && "invisible"
+        theme === null && "invisible",
       )}
     >
       {theme === "dark" ? (
-        <Sun className="size-[18px]" />
+        <Sun className="size-4.5" />
       ) : (
-        <Moon className="size-[18px]" />
+        <Moon className="size-4.5" />
       )}
     </button>
   );

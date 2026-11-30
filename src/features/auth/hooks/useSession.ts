@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { getSession, logout } from "@/lib/api/auth";
+import { getSession, logout } from "../auth.api";
 import { toApiError } from "@/lib/api/errors";
 
 const SESSION_KEY = ["session"];
