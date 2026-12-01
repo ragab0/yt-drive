@@ -4,7 +4,9 @@ import { normalizeJobState } from "../api/schemas";
 
 describe("errors", () => {
   it("reads NestJS error bodies", () => {
-    expect(messageFromBody({ statusCode: 400, message: "bad url" })).toBe("bad url");
+    expect(messageFromBody({ statusCode: 400, message: "bad url" })).toBe(
+      "bad url",
+    );
     expect(messageFromBody({ message: ["a", "b"] })).toBe("a b");
     expect(messageFromBody(null)).toBeUndefined();
   });

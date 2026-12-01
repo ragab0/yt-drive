@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import TravelerStatic from "@/constants/traveler-static";
+import TravelerStatic from "@/constants/travelerStatic";
 import TravelerGif from "@/constants/traveler.gif";
 import { motion } from "motion/react";
 
