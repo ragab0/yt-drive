@@ -51,11 +51,9 @@
   --color-accent-fg: var(--accent-fg);
   --color-danger: var(--danger);
   --color-ok: var(--ok);
-  --font-serif:
-    "Bricolage Grotesque Variable", "Bricolage Grotesque Fallback",
+  --font-serif: "Bricolage Grotesque Variable", "Bricolage Grotesque Fallback",
     "Iowan Old Style", Georgia, serif;
-  --font-sans:
-    "Bricolage Grotesque Variable", "Bricolage Grotesque Fallback",
+  --font-sans: "Bricolage Grotesque Variable", "Bricolage Grotesque Fallback",
     ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
@@ -79,14 +77,12 @@ h3 {
   letter-spacing: -0.02em;
 }
 
-.container-x {
+.container {
   margin-inline: auto;
-  width: 100%;
-  max-width: 72rem;
   padding-inline: 1.25rem;
 }
 @media (min-width: 640px) {
-  .container-x {
+  .container {
     padding-inline: 2rem;
   }
 }

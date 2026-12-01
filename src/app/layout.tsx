@@ -2,10 +2,10 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource-variable/noto-naskh-arabic";
-import { Footer } from "@/components/footer";
-import { Header } from "@/components/header";
-import { Providers } from "@/components/providers";
-// import { StatusBar } from "@/components/status-bar";
+import Footer from "@/components/footer";
+import Header from "@/components/header/header";
+import QueryProvider from "@/providers/queryProvider";
+import StatusBar from "@/components/statusBar";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -40,7 +40,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         />
       </head>
       <body className="flex min-h-dvh flex-col">
-        <Providers>
+        <QueryProvider>
           <a
             href="#main"
             className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-accent-fg"
@@ -52,8 +52,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             {children}
           </div>
           <Footer />
-          {/* <StatusBar /> */}
-        </Providers>
+          <StatusBar />
+        </QueryProvider>
       </body>
     </html>
   );

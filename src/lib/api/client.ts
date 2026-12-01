@@ -1,50 +1,72 @@
+import axios, { AxiosError } from "axios";
 import type { z } from "zod";
-import { ApiError, messageFromBody } from "./errors";
-
-// Same-origin by default: Next proxies /api/* to the backend (see next.config.ts).
-const BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
+import { ApiError, messageFromBody, toApiError } from "./errors";
 
 type RequestOptions<T> = {
   method?: "GET" | "POST";
   body?: unknown;
-  schema?: z.ZodType<T>;
-  signal?: AbortSignal;
+  schema?: z.ZodType<T>; // validates the response and gives `request` its return type
+  signal?: AbortSignal; // lets TanStack Query cancel the request
   timeoutMs?: number;
 };
 
-export async function request<T = unknown>(path: string, opts: RequestOptions<T> = {}): Promise<T> {
-  const { method = "GET", body, schema, signal, timeoutMs = 20_000 } = opts;
-  const timeout = AbortSignal.timeout(timeoutMs);
-  const combined = signal ? AbortSignal.any([signal, timeout]) : timeout;
+/** 1. Our main instance */
 
-  let res: Response;
-  try {
-    res = await fetch(`${BASE}/api${path}`, {
-      method,
-      credentials: BASE ? "include" : "same-origin",
-      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
-      body: body === undefined ? undefined : JSON.stringify(body),
-      signal: combined,
-    });
-  } catch (e) {
-    if (signal?.aborted) throw new ApiError("aborted", "Request cancelled");
-    if (timeout.aborted) throw new ApiError("timeout", "Request timed out");
-    throw new ApiError("network", e instanceof Error ? e.message : "Network error");
+export const BASE_API = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
+const http = axios.create({
+  baseURL: `${BASE_API}/api`,
+  withCredentials: Boolean(BASE_API),
+  timeout: 20_000,
+});
+
+// Turns anything axios can throw into our ApiError.
+function fromAxiosError(error: unknown): ApiError {
+  if (!axios.isAxiosError(error)) return toApiError(error);
+
+  if (axios.isCancel(error))
+    return new ApiError("aborted", "Request cancelled");
+
+  if (
+    error.code === AxiosError.ECONNABORTED ||
+    error.code === AxiosError.ETIMEDOUT
+  ) {
+    return new ApiError("timeout", "Request timed out");
   }
 
-  if (!res.ok) {
-    const errorBody = await res.json().catch(() => null);
-    throw new ApiError("http", messageFromBody(errorBody) ?? res.statusText, res.status);
+  // The server answered with a 4xx/5xx.
+  if (error.response) {
+    const { status, statusText, data } = error.response;
+    return new ApiError("http", messageFromBody(data) ?? statusText, status);
   }
 
-  if (res.status === 204) return undefined as T;
+  // No response at all: offline, DNS failure, connection refused...
+  return new ApiError("network", error.message);
+}
 
-  const json: unknown = await res.json().catch(() => {
-    throw new ApiError("parse", "Invalid JSON in response", res.status);
+/** 2. Our response interceptor: Every failed request leaves this client as an ApiError, so callers never see axios types. */
+http.interceptors.response.use(undefined, (error) =>
+  Promise.reject(fromAxiosError(error)),
+);
+
+/** 3. Our API client. */
+export async function request<T = unknown>(
+  path: string,
+  opts: RequestOptions<T> = {},
+): Promise<T> {
+  const { method = "GET", body, schema, signal, timeoutMs } = opts;
+
+  const res = await http.request({
+    url: path,
+    method,
+    data: body,
+    signal,
+    timeout: timeoutMs,
   });
 
-  if (!schema) return json as T;
-  const parsed = schema.safeParse(json);
-  if (!parsed.success) throw new ApiError("parse", parsed.error.message, res.status);
+  if (!schema) return (res.status === 204 ? undefined : res.data) as T;
+
+  const parsed = schema.safeParse(res.data);
+  if (!parsed.success)
+    throw new ApiError("parse", parsed.error.message, res.status);
   return parsed.data;
 }

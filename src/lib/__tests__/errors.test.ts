@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { ApiError, messageFromBody } from "../api/errors";
-import { normalizeJobState } from "../api/schemas";
+import { normalizeJobState } from "../job/job.helpers";
 
 describe("errors", () => {
   it("reads NestJS error bodies", () => {
     expect(messageFromBody({ statusCode: 400, message: "bad url" })).toBe(
-      "bad url",
+      "bad url"
     );
     expect(messageFromBody({ message: ["a", "b"] })).toBe("a b");
     expect(messageFromBody(null)).toBeUndefined();

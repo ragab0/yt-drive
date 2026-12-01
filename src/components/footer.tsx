@@ -1,14 +1,24 @@
 import { Heart } from "lucide-react";
+import Link from "next/link";
 
-export function Footer() {
+export default function Footer() {
   return (
-    <footer className="mt-24 border-t border-line">
-      <div className="container-x flex flex-wrap items-center justify-between gap-2 py-6 text-sm text-muted">
-        <p>LabTrans · CSLabs</p>
-        <p className="flex items-center gap-1.5">
-          Made with <Heart className="size-3.5 fill-current text-danger" aria-label="love" /> by Ragab
-        </p>
-      </div>
+    <footer className="py-6 mt-24 border-t border-line text-center mix-blend-normal">
+      <p className="container text-center text-sm text-muted cursor-default font-semibold flex justify-center gap-1.5">
+        Built with{" "}
+        <Heart
+          className="size-3.5 fill-current text-danger"
+          aria-label="love"
+        />{" "}
+        by{" "}
+        <Link
+          href="https://ragab-eid.vercel.app"
+          className="cursor-default"
+          target="_blank"
+        >
+          Ragab
+        </Link>
+      </p>
     </footer>
   );
 }

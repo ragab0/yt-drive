@@ -7,7 +7,8 @@ export async function pingServer(): Promise<"up" | "degraded"> {
     await request("/health", { timeoutMs: 6_000 });
     return "up";
   } catch (e) {
-    if (e instanceof ApiError && e.kind === "http" && e.status === 503) return "degraded";
+    if (e instanceof ApiError && e.kind === "http" && e.status === 503)
+      return "degraded";
     throw e;
   }
 }
