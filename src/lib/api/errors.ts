@@ -82,3 +82,21 @@ export function toApiError(error: unknown): ApiError {
     error instanceof Error ? error.message : "Unknown error",
   );
 }
+
+/** Retries transient failures (network, timeout, 5xx) up to `max` times. */
+export function retryTransient(max: number) {
+  return (count: number, e: Error) =>
+    e instanceof ApiError && e.retryable && count < max;
+}
+
+/**
+ * Retries a job-status poll. Same as {@link retryTransient}, except a 404 counts
+ * as "not registered yet" and gets a few extra attempts.
+ */
+export function retryJobStatus(max: number, notFoundMax = 5) {
+  return (count: number, e: Error) => {
+    if (!(e instanceof ApiError)) return false;
+    if (e.status === 404) return count < notFoundMax;
+    return e.retryable && count < max;
+  };
+}
