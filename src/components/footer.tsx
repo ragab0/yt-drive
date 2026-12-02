@@ -19,6 +19,17 @@ export default function Footer() {
           Ragab
         </Link>
       </p>
+      <nav
+        aria-label="Legal"
+        className="container mt-2 flex items-center justify-center gap-4 text-sm text-muted"
+      >
+        <Link href="/privacy" className="transition-colors hover:text-fg">
+          Privacy
+        </Link>
+        <Link href="/terms" className="transition-colors hover:text-fg">
+          Terms
+        </Link>
+      </nav>
     </footer>
   );
 }
